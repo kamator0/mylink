@@ -1,9 +1,8 @@
 "use client";
-
-import { useLinks } from "@/lib/queries";
+import { useLinks, useIncrementClickCount } from "@/lib/queries";
 import { type LinkItem } from "@/data/links";
 import { Card, CardContent } from "@/components/ui/card";
-import { Loader2 } from "lucide-react";
+import { Loader2, Eye } from "lucide-react";
 
 interface LinkListProps {
   uid: string;
@@ -11,6 +10,11 @@ interface LinkListProps {
 
 export default function LinkList({ uid }: LinkListProps) {
   const { data: links = [], isLoading: loading } = useLinks(uid);
+  const incrementClick = useIncrementClickCount(uid);
+
+  const handleClick = (linkId: string) => {
+    incrementClick.mutate(linkId);
+  };
 
   if (loading) {
     return (
@@ -33,6 +37,7 @@ export default function LinkList({ uid }: LinkListProps) {
           href={link.url} 
           target="_blank" 
           rel="noopener noreferrer"
+          onClick={() => handleClick(link.id)}
           className="w-full transition-all duration-300 hover:-translate-y-1 active:scale-[0.98] block group"
         >
           <Card className="cursor-pointer overflow-hidden border border-border bg-card text-card-foreground shadow-sm group-hover:shadow-md group-hover:border-primary/50 transition-all duration-300">
@@ -47,7 +52,11 @@ export default function LinkList({ uid }: LinkListProps) {
                   className="w-7 h-7 object-contain brightness-110 contrast-110"
                 />
               </div>
-              <span className="font-bold text-lg tracking-tight truncate">{link.title}</span>
+              <span className="font-bold text-lg tracking-tight truncate flex-1">{link.title}</span>
+              <div className="flex items-center gap-1 text-xs text-muted-foreground shrink-0">
+                <Eye className="h-3.5 w-3.5" />
+                <span>{link.clickCount ?? 0}</span>
+              </div>
             </CardContent>
           </Card>
         </a>

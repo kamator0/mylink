@@ -1,16 +1,16 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { useAuth } from "@/lib/auth-context"
 import { Button } from "@/components/ui/button"
-import { LogOut, User, LayoutDashboard, Globe, Copy, ExternalLink, ChevronDown } from "lucide-react"
-import { 
-  DropdownMenu, 
-  DropdownMenuTrigger, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuSeparator 
+import { LogOut, User, LayoutDashboard, Globe, Copy, ExternalLink, ChevronDown, BarChart3 } from "lucide-react"
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator
 } from "@/components/ui/dropdown-menu"
 import { useState, useEffect } from "react"
 import { useProfile } from "@/lib/queries"
@@ -19,7 +19,8 @@ import { toast } from "sonner"
 export function Navbar() {
   const { user, login, logout, loading } = useAuth()
   const pathname = usePathname()
-  
+  const router = useRouter()
+
   // Use React Query for profile
   const { data: profile } = useProfile(user?.uid)
 
@@ -65,8 +66,8 @@ export function Navbar() {
               {/* Removed dashboard button */}
 
               {userSlug && (
-                <Button 
-                  size="sm" 
+                <Button
+                  size="sm"
                   className="px-2.5 sm:px-3 font-medium shadow-md shadow-primary/20 bg-primary hover:bg-primary/90 text-white transition-all hover:scale-105 active:scale-95"
                   onClick={() => window.open(`/${encodeURIComponent(userSlug)}`, "_blank")}
                 >
@@ -74,14 +75,14 @@ export function Navbar() {
                   <span className="hidden sm:inline">내 페이지</span>
                 </Button>
               )}
-              
+
               <DropdownMenu>
                 <DropdownMenuTrigger render={
                   <button className="flex items-center gap-2 rounded-full border-2 border-primary/20 p-0.5 pr-2 transition-all hover:bg-accent focus:outline-none focus:ring-2 focus:ring-primary/20">
                     <div className="h-7 w-7 overflow-hidden rounded-full shadow-sm">
-                      <img 
-                        src={user.photoURL || "https://github.com/shadcn.png"} 
-                        alt="Profile" 
+                      <img
+                        src={user.photoURL || "https://github.com/shadcn.png"}
+                        alt="Profile"
                         referrerPolicy="no-referrer"
                         className="h-full w-full object-cover"
                       />
@@ -112,28 +113,32 @@ export function Navbar() {
                     <Copy className="mr-2 h-4 w-4" />
                     내 페이지 링크 복사
                   </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem 
-                    onClick={logout}
-                    className="text-destructive hover:bg-destructive/5 focus:bg-destructive/5"
-                  >
-                    <LogOut className="mr-2 h-4 w-4" />
-                    로그아웃
+                  <DropdownMenuItem onClick={() => router.push("/stats")}>
+                    <BarChart3 className="mr-2 h-4 w-4" />
+                    클릭 통계 보기
                   </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </>
-          ) : showLoginButton ? (
-            <Button 
-              size="sm" 
-              onClick={login}
-              className="font-bold shadow-md shadow-primary/10 transition-all hover:scale-105 active:scale-95"
-            >
-              Google로 시작하기
-            </Button>
+                  <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={logout}
+                  className="text-destructive hover:bg-destructive/5 focus:bg-destructive/5"
+                >
+                  <LogOut className="mr-2 h-4 w-4" />
+                  로그아웃
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+        </>
+        ) : showLoginButton ? (
+        <Button
+          size="sm"
+          onClick={login}
+          className="font-bold shadow-md shadow-primary/10 transition-all hover:scale-105 active:scale-95"
+        >
+          Google로 시작하기
+        </Button>
           ) : null}
-        </div>
       </div>
-    </nav>
+    </div>
+    </nav >
   )
 }

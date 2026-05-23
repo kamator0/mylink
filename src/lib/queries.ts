@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { doc, getDoc, updateDoc, collection, getDocs, query, orderBy, addDoc, deleteDoc, serverTimestamp, where, limit } from "firebase/firestore";
+import { doc, getDoc, updateDoc, collection, getDocs, query, orderBy, addDoc, deleteDoc, serverTimestamp, where, limit ,increment } from "firebase/firestore";
 import { db } from "./firebase";
 import { LinkItem } from "@/data/links";
+
 
 export interface UserProfileData {
   uid: string;
@@ -200,6 +201,29 @@ export function useDeleteLink(userId: string | undefined) {
       queryClient.setQueryData(["links", userId], context?.previousLinks);
     },
     onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["links", userId] });
+    },
+  });
+}
+
+// 클릭 카운트 증가
+export function useIncrementClickCount(userId: string | undefined) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (linkId: string) => {
+      if (!userId) {
+        throw new Error("로그인이 필요합니다");
+      }
+      const linkRef = doc(db, "users", userId, "links", linkId);
+      await updateDoc(linkRef, {
+        clickCount: increment(1),
+      });
+    },
+    onError: (error) => {
+      console.error("클릭 카운트 저장 실패:", error);
+    },
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["links", userId] });
     },
   });

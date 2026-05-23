@@ -3,17 +3,18 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
-import { 
-  useProfile, 
-  useLinks, 
-  useUpdateProfile, 
-  useAddLink, 
-  useUpdateLink, 
-  useDeleteLink 
+import {
+  useProfile,
+  useLinks,
+  useUpdateProfile,
+  useAddLink,
+  useUpdateLink,
+  useDeleteLink
 } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+
 import { LogOut, ExternalLink, Trash2, Loader2, Pencil, LogIn, Lock } from "lucide-react";
 import { AddLinkDialog } from "@/components/dashboard/AddLinkDialog";
 import { DashboardLinkItem } from "@/components/dashboard/DashboardLinkItem";
@@ -39,10 +40,13 @@ export default function Dashboard() {
 
   const [isEditingUsername, setIsEditingUsername] = useState(false);
   const [tempUsername, setTempUsername] = useState("");
-  
+
   const [isEditingBio, setIsEditingBio] = useState(false);
   const [tempBio, setTempBio] = useState("");
-  
+
+//  const [showStats, setShowStats] = useState(false);
+
+
   // Custom loading state for duplications or other async inline logic
   const [isCheckingDuplicate, setIsCheckingDuplicate] = useState(false);
 
@@ -51,7 +55,7 @@ export default function Dashboard() {
 
   const handleInlineUpdate = async (field: string, newValue: string) => {
     if (!user) return;
-    
+
     const oldValue = profile?.[field] || "";
     if (newValue === oldValue) {
       return;
@@ -168,7 +172,7 @@ export default function Dashboard() {
           <div className="h-full bg-primary animate-progress origin-left w-full" />
         </div>
       )}
-      
+
       <main className="mx-auto max-w-2xl space-y-8">
         <Card className="p-8 relative overflow-hidden group shadow-sm border-border">
           <div className="absolute inset-0 bg-linear-to-br from-primary/5 to-transparent opacity-50" />
@@ -182,12 +186,12 @@ export default function Dashboard() {
                 className="relative h-28 w-28 rounded-full border-4 border-background object-cover shadow-lg"
               />
             </div>
-            
+
             <div className="w-full space-y-4 text-center">
               <div className="space-y-1">
                 {/* Display Name */}
                 <h2 className="text-2xl font-extrabold text-card-foreground inline-flex items-center gap-2">
-                  {profile?.displayName || profile?.username || "이름 설정"} 
+                  {profile?.displayName || profile?.username || "이름 설정"}
                 </h2>
 
                 {/* Username */}
@@ -211,7 +215,7 @@ export default function Dashboard() {
                       className="mx-auto max-w-[200px] text-center text-sm font-medium text-primary bg-primary/5"
                     />
                   ) : (
-                    <p 
+                    <p
                       onClick={() => {
                         if (!isUpdating) {
                           setTempUsername(profile?.username || "");
@@ -258,7 +262,7 @@ export default function Dashboard() {
                     }}
                     className={`cursor-pointer text-muted-foreground leading-relaxed hover:text-primary transition-colors group flex items-center justify-center gap-1.5 ${isUpdating ? "opacity-70" : ""}`}
                   >
-                    {profile?.bio || "자기소개를 추가해보세요..."} 
+                    {profile?.bio || "자기소개를 추가해보세요..."}
                     <span className="opacity-0 group-hover:opacity-100 transition-all text-xs">✎</span>
                   </p>
                 )}
@@ -266,30 +270,31 @@ export default function Dashboard() {
             </div>
           </div>
         </Card>
+      
 
         {/* Links Section */}
         <div className="space-y-4 pb-20">
           <AddLinkDialog onAdd={addLink} isLoading={isUpdating} />
-          
-            {isLinksLoading ? (
-              <div className="flex h-32 items-center justify-center rounded-lg border border-border bg-card/50 shadow-sm">
-                <Loader2 className="h-6 w-6 animate-spin text-primary/40" />
-              </div>
-            ) : links.length === 0 ? (
-              <div className="flex h-32 items-center justify-center rounded-lg border-2 border-dashed border-border bg-card/50 text-muted-foreground shadow-sm">
-                등록된 링크가 없습니다. "링크 추가하기"를 클릭해 보세요.
-              </div>
-            ) : (
-              links.map((link: LinkItem) => (
-                <DashboardLinkItem
-                  key={link.id}
-                  link={link}
-                  onUpdate={updateLink}
-                  onDelete={deleteLink}
-                  isUpdating={isUpdating}
-                />
-              ))
-            )}
+
+          {isLinksLoading ? (
+            <div className="flex h-32 items-center justify-center rounded-lg border border-border bg-card/50 shadow-sm">
+              <Loader2 className="h-6 w-6 animate-spin text-primary/40" />
+            </div>
+          ) : links.length === 0 ? (
+            <div className="flex h-32 items-center justify-center rounded-lg border-2 border-dashed border-border bg-card/50 text-muted-foreground shadow-sm">
+              등록된 링크가 없습니다. "링크 추가하기"를 클릭해 보세요.
+            </div>
+          ) : (
+            links.map((link: LinkItem) => (
+              <DashboardLinkItem
+                key={link.id}
+                link={link}
+                onUpdate={updateLink}
+                onDelete={deleteLink}
+                isUpdating={isUpdating}
+              />
+            ))
+          )}
         </div>
       </main>
     </div>
