@@ -1,0 +1,57 @@
+"use client";
+
+import { useLinks } from "@/lib/queries";
+import { type LinkItem } from "@/data/links";
+import { Card, CardContent } from "@/components/ui/card";
+import { Loader2 } from "lucide-react";
+
+interface LinkListProps {
+  uid: string;
+}
+
+export default function LinkList({ uid }: LinkListProps) {
+  const { data: links = [], isLoading: loading } = useLinks(uid);
+
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 gap-3">
+        <Loader2 className="h-8 w-8 animate-spin text-primary/60" />
+        <p className="text-sm font-medium text-muted-foreground animate-pulse">링크 불러오는 중...</p>
+      </div>
+    );
+  }
+
+  if (links.length === 0) {
+    return <div className="text-center py-10 text-muted-foreground">등록된 링크가 없습니다.</div>;
+  }
+
+  return (
+    <div className="flex flex-col items-center w-full max-w-md gap-4 mx-auto">
+      {links.map((link) => (
+        <a 
+          key={link.id} 
+          href={link.url} 
+          target="_blank" 
+          rel="noopener noreferrer"
+          className="w-full transition-all duration-300 hover:-translate-y-1 active:scale-[0.98] block group"
+        >
+          <Card className="cursor-pointer overflow-hidden border border-border bg-card text-card-foreground shadow-sm group-hover:shadow-md group-hover:border-primary/50 transition-all duration-300">
+            <CardContent className="p-5 flex items-center justify-center gap-4">
+              <div className="bg-muted p-1.5 rounded-lg shrink-0 border border-border transition-transform group-hover:scale-110">
+                <img 
+                  src={`https://www.google.com/s2/favicons?domain=${(() => {
+                    try { return new URL(link.url).hostname; } 
+                    catch { return ""; }
+                  })()}&sz=64`} 
+                  alt="" 
+                  className="w-7 h-7 object-contain brightness-110 contrast-110"
+                />
+              </div>
+              <span className="font-bold text-lg tracking-tight truncate">{link.title}</span>
+            </CardContent>
+          </Card>
+        </a>
+      ))}
+    </div>
+  );
+}
